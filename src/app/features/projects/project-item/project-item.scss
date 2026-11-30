@@ -7,6 +7,11 @@
   flex-basis: clamp(7rem, 13vw, 10rem);
 }
 
+.archive-card-title {
+  -webkit-line-clamp: unset;
+  overflow: visible;
+}
+
 .project-card-link {
   &::after {
     content: '';

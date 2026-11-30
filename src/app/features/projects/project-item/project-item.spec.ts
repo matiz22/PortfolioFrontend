@@ -36,6 +36,21 @@ describe('ProjectItem', () => {
     expect(root.querySelector('.archive-card-technologies li')?.textContent?.trim()).toBe('TypeScript');
   });
 
+  it('shows the full title when it wraps onto more than two lines', () => {
+    const root: HTMLElement = fixture.nativeElement;
+    root.style.width = '240px';
+    fixture.componentRef.setInput('project', {
+      ...project,
+      title: 'A developer toolkit for prototyping and building accessible websites',
+    });
+    fixture.detectChanges();
+
+    const title = root.querySelector<HTMLElement>('.archive-card-title')!;
+    const lineHeight = parseFloat(getComputedStyle(title).lineHeight);
+    expect(title.clientHeight).toBeGreaterThan(2 * lineHeight);
+    expect(title.scrollHeight - title.clientHeight).toBeLessThan(lineHeight);
+  });
+
   it('provides a media fallback and hides the demo link when no URL is available', () => {
     fixture.componentRef.setInput('project', { ...project, liveUrl: null });
     fixture.detectChanges();
