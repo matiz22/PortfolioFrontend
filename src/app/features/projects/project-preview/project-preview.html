@@ -6,10 +6,10 @@
         <span>{{ item.title }}</span>
       </a>
     </h3>
+    @if (item.technologies.length) {
+    <ul appHomeMetadataPills class="project-preview-technologies" [items]="item.technologies"></ul>
+    }
   </div>
-  @if (item.technologies.length) {
-  <ul appHomeMetadataPills class="project-preview-technologies" [items]="item.technologies"></ul>
-  }
 
   <div class="project-preview-visual">
     <div class="project-preview-art" aria-hidden="true">

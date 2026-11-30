@@ -1,5 +1,3 @@
-@use '../../../../styles/portfolio-card' as portfolio-card;
-
 :host {
   display: grid;
   min-width: 0;
@@ -9,7 +7,7 @@
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: 1fr repeat(3, auto);
+  grid-template-rows: auto auto 1fr;
   overflow: hidden;
   isolation: isolate;
   border: 1px solid rgb(255 255 255 / 9%);
@@ -31,7 +29,7 @@
 .project-preview-visual {
   position: relative;
   grid-area: 1 / 1;
-  min-block-size: clamp(12rem, 24vw, 18rem);
+  block-size: clamp(12rem, 24vw, 18rem);
   overflow: hidden;
   border-bottom: 1px solid rgb(255 255 255 / 7%);
 }
@@ -89,7 +87,7 @@
   // Touch, SSR, reduced motion and failed JS loading keep it fully open.
   position: relative;
   z-index: 2;
-  grid-area: 4 / 1;
+  grid-area: 3 / 1;
   overflow: hidden;
 }
 
@@ -125,10 +123,6 @@
   // Title comes first in DOM/tab order, ahead of the revealed action links.
   grid-area: 2 / 1;
   padding: 0.875rem 1rem;
-
-  &:has(+ .project-preview-technologies) {
-    padding-block-end: 0;
-  }
 }
 
 .project-preview-title {
@@ -164,13 +158,11 @@
 }
 
 .project-preview-technologies {
-  grid-area: 3 / 1 / 4 / -1;
-  margin-block: 0.625rem 0.875rem;
-  padding-inline: 1rem;
+  margin-top: 0.625rem;
 }
 
 .project-preview-interactive {
-  grid-template-rows: 1fr auto auto;
+  grid-template-rows: auto 1fr;
 
   .project-preview-drawer {
     position: absolute;
@@ -184,29 +176,25 @@
 }
 
 .project-preview-horizontal {
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-rows: 1fr auto auto;
+  grid-template-columns: minmax(var(--project-caption-inline-size, 0px), 1fr) minmax(0, auto);
+  grid-template-rows: auto 1fr;
 
   .project-preview-title {
-    // Widths change during a row expansion, so the caption must keep a constant
-    // height: reserve two lines and clamp longer titles to them.
     min-block-size: 2lh;
   }
 
-  .project-preview-title-link {
-    @include portfolio-card.lines(2);
-  }
-
-  .project-preview-technologies {
-    // Span both columns so the opening drawer cannot rewrap the stack.
+  .project-preview-caption {
+    // Keep the title and tech stack wrapping at the same width throughout the tween.
     box-sizing: border-box;
-    inline-size: var(--project-stack-inline-size, auto);
+    inline-size: var(--project-caption-inline-size, auto);
   }
 
   .project-preview-drawer {
     grid-area: 1 / 2 / 3 / 3;
     contain: size;
     width: 0;
+    // The drawer can still be closing as its card shrinks to make room for a neighbor.
+    max-inline-size: 100%;
   }
 
   .project-preview-brief {
@@ -236,12 +224,9 @@
 
 @media (width < 48rem) {
   .project-preview:not(.project-preview-horizontal, .project-preview-interactive) {
-    // Extra height belongs to the copy, not to photos on shorter-content cards.
-    grid-template-rows: auto auto auto 1fr;
-
     .project-preview-visual {
       aspect-ratio: 16 / 11;
-      min-block-size: 0;
+      block-size: auto;
     }
 
     .project-preview-drawer {

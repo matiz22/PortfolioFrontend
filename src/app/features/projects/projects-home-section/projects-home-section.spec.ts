@@ -94,11 +94,11 @@ describe('ProjectsHomeSection', () => {
     expect(root.querySelector('.projects-home-skeleton, .project-preview')).toBeNull();
   });
 
-  it('shows full tech stacks and keeps card heights equal on mobile and desktop', async () => {
+  it('shows full titles and tech stacks while keeping cards and photos equal in height', async () => {
     state.next(ApiState.success([
       {
         ...projects[0],
-        title: 'A longer project title that wraps onto several lines on mobile',
+        title: 'A longer project title that wraps onto several lines at both mobile and desktop widths',
         shortDesc: 'A detailed project description with extra context. '.repeat(8),
         thumbnail: 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="960" height="660"/%3E',
         technologies: Array.from({ length: 12 }, (_, id) => ({ id, name: `Technology ${id}` })),
@@ -121,6 +121,7 @@ describe('ProjectsHomeSection', () => {
       const root = frameDocument.body.firstElementChild as HTMLElement;
       const cards = Array.from(root.querySelectorAll<HTMLElement>('.project-preview'));
       const visuals = Array.from(root.querySelectorAll<HTMLElement>('.project-preview-visual'));
+      const title = cards[0].querySelector<HTMLElement>('.project-preview-title-link')!;
       const stack = cards[0].querySelector<HTMLElement>('.project-preview-technologies')!;
       const lastPill = stack.lastElementChild!;
       expect(cards.length).toBe(3);
@@ -130,6 +131,7 @@ describe('ProjectsHomeSection', () => {
         viewport.style.width = `${width}px`;
         const heights = cards.map(card => card.getBoundingClientRect().height);
         const photoHeights = visuals.map(visual => visual.getBoundingClientRect().height);
+        expect(title.scrollHeight).toBe(title.clientHeight);
         expect(lastPill.getBoundingClientRect().bottom).toBeLessThanOrEqual(stack.getBoundingClientRect().bottom);
         expect(heights[0]).withContext(`${width}px card height`).toBeGreaterThan(0);
         for (let index = 0; index < cards.length; index++) {
@@ -143,10 +145,15 @@ describe('ProjectsHomeSection', () => {
 
       for (const width of [1024, 1280]) {
         viewport.style.width = `${width}px`;
+        const photoHeight = visuals[0].offsetHeight;
+        expect(visuals.map(visual => visual.offsetHeight)).toEqual([photoHeight, photoHeight, photoHeight]);
         const motion = gsap.context(context => animateProjectRows(root, context), root);
         try {
           const height = cards[0].offsetHeight;
           const restingWidth = cards[0].offsetWidth;
+          const titleHeight = title.clientHeight;
+          expect(title.firstElementChild!.getClientRects().length).toBeGreaterThan(2);
+          expect(title.scrollHeight).toBe(titleHeight);
           expect(cards.map(card => card.offsetHeight)).toEqual([height, height, height]);
           expect(cards[1].offsetWidth).toBe(restingWidth);
 
@@ -156,6 +163,9 @@ describe('ProjectsHomeSection', () => {
             expect(active.getAttribute('data-project-expanded')).toBe('true');
             expect(active.offsetWidth).toBeGreaterThan(restingWidth);
             expect(cards.map(card => card.offsetHeight)).toEqual([height, height, height]);
+            expect(visuals.map(visual => visual.offsetHeight)).toEqual([photoHeight, photoHeight, photoHeight]);
+            expect(title.clientHeight).toBe(titleHeight);
+            expect(title.scrollHeight).toBe(titleHeight);
             const bounds = stack.getBoundingClientRect();
             expect(bounds.width).toBeCloseTo(restingStack.width, 1);
             expect(bounds.right).toBeLessThanOrEqual(cards[0].getBoundingClientRect().right);

@@ -153,13 +153,10 @@
 .projects-home-grid-horizontal {
   .projects-home-slot {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .projects-home-slot:not(:only-child) {
     container-type: inline-size;
     // Wrap against the stable slot. A compact card keeps at least 68% of
     // its resting width, including the overshoot from the row tween.
-    --project-stack-inline-size: calc(68cqi - 2px);
+    --project-caption-inline-size: calc(68cqi - 2px);
   }
 
   .projects-home-motion {

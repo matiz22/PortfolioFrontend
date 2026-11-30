@@ -112,26 +112,36 @@ describe('ProjectPreview', () => {
     }
   });
 
-  it('opens the desktop drawer beside the image instead of covering it', () => {
+  it('opens the desktop drawer beside the image at the full card height', () => {
     root.style.width = '560px';
     const card = root.querySelector<HTMLElement>('.project-preview')!;
     const image = root.querySelector<HTMLElement>('.project-preview-visual')!;
+    const caption = root.querySelector<HTMLElement>('.project-preview-caption')!;
     const drawer = root.querySelector<HTMLElement>('.project-preview-drawer')!;
     card.classList.add('project-preview-horizontal');
+    card.style.setProperty('--project-caption-inline-size', '300px');
     const height = card.offsetHeight;
 
     card.style.setProperty('--project-brief-width', '220px');
     drawer.style.width = '220px';
 
     expect(drawer.offsetWidth).toBe(220);
+    expect(drawer.offsetHeight).toBe(card.clientHeight);
     expect(drawer.getBoundingClientRect().left).toBeCloseTo(image.getBoundingClientRect().right, 1);
+    expect(card.offsetHeight).toBe(height);
+
+    // A card can shrink before its drawer finishes closing.
+    root.style.width = '480px';
+    expect(drawer.offsetWidth).toBeLessThan(220);
+    expect(drawer.getBoundingClientRect().left).toBeCloseTo(caption.getBoundingClientRect().right, 1);
+    expect(drawer.getBoundingClientRect().right).toBeLessThan(card.getBoundingClientRect().right);
     expect(card.offsetHeight).toBe(height);
   });
 
-  it('reserves two title lines and keeps the full description readable in the desktop drawer', async () => {
+  it('wraps long titles and keeps the full description readable in the desktop drawer', async () => {
     fixture.componentRef.setInput('project', {
       ...project,
-      title: 'A developer toolkit for everyday development and prototyping with many different frameworks',
+      title: 'A developer toolkit for everyday development, prototyping with many different frameworks, and building accessible sites',
       shortDesc: project.shortDesc.repeat(8),
     });
     await fixture.whenStable();
@@ -146,8 +156,8 @@ describe('ProjectPreview', () => {
     card.style.setProperty('--project-brief-width', '220px');
     drawer.style.width = '220px';
 
-    expect(title.clientHeight).toBe(2 * parseFloat(getComputedStyle(title).lineHeight));
-    expect(title.scrollHeight).toBeGreaterThan(title.clientHeight);
+    expect(title.firstElementChild!.getClientRects().length).toBeGreaterThan(2);
+    expect(title.scrollHeight).toBe(title.clientHeight);
     expect(description.clientHeight).toBeGreaterThan(2 * parseFloat(getComputedStyle(description).lineHeight));
     expect(description.scrollHeight).toBe(description.clientHeight);
     expect(brief.scrollHeight).toBeGreaterThan(brief.clientHeight);
