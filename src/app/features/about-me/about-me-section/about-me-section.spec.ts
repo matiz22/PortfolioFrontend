@@ -44,6 +44,13 @@ describe('AboutMeSection', () => {
     expect(root.querySelector<HTMLElement>('.about-section')!.style.height).toBe('');
   });
 
+  it('keeps the animated heading from becoming a scroll anchor', () => {
+    const header = root.querySelector<HTMLElement>('.about-header')!;
+
+    expect(getComputedStyle(header).getPropertyValue('overflow-anchor')).toBe('none');
+    expect(getComputedStyle(row('web')).getPropertyValue('overflow-anchor')).toBe('auto');
+  });
+
   it('puts the service summaries and original full descriptions on glass without frosting the heading', () => {
     expect(root.querySelectorAll('.about-service-copy.glass.home-glass').length).toBe(3);
     expect(root.querySelectorAll('.about-panel-copy.glass.home-glass').length).toBe(3);
