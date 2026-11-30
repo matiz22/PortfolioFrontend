@@ -129,7 +129,7 @@
 // native scrolling once the complete compact layout fits in the viewport.
 @media (min-width: 48rem) {
   .jobs-stage:has(.jobs-entry + .jobs-entry) {
-    --job-width: clamp(32rem, 66vw, 54rem);
+    --job-width: 31rem;
 
     .jobs-header {
       margin-bottom: 0.75rem;
@@ -156,7 +156,7 @@
       grid-auto-flow: column;
       grid-template-columns: repeat(var(--job-columns), var(--job-width)) 25rem;
       grid-template-rows: 1fr 2rem 1fr;
-      column-gap: 3rem;
+      column-gap: 2.5rem;
     }
 
     .jobs-rail {
