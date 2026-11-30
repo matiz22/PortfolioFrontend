@@ -1,6 +1,6 @@
-import { spawn } from 'node:child_process';
-import { once } from 'node:events';
-import { createServer } from 'node:http';
+import {spawn} from 'node:child_process';
+import {once} from 'node:events';
+import {createServer} from 'node:http';
 
 // Run against `ng build --configuration local`, where the API URL is loopback.
 const api = 'http://127.0.0.1:8000/api/';
