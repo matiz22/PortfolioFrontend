@@ -183,8 +183,19 @@
   grid-template-rows: 1fr auto;
 
   .project-preview-title {
-    // Reserve room for two lines during the tween without capping longer titles.
+    // Widths change during a row expansion, so the caption must keep a constant
+    // height: reserve two lines and clamp longer titles to them.
     min-block-size: 2lh;
+  }
+
+  .project-preview-title-link {
+    @include portfolio-card.lines(2);
+  }
+
+  .project-preview-technologies {
+    // Narrowing a card can push pills onto a hidden second line; holding the
+    // reserved preview height keeps the caption height width-independent.
+    min-block-size: var(--home-metadata-preview-size, none);
   }
 
   .project-preview-drawer {
