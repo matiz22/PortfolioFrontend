@@ -1,6 +1,6 @@
-import { gsap } from 'gsap';
-import { animateHomeText } from './home-text-motion';
-import { HomeCopyRegistry } from '../../shared/animations/home-copy-registry';
+import {gsap} from 'gsap';
+import {animateHomeText} from './home-text-motion';
+import {HomeCopyRegistry} from '../../shared/animations/home-copy-registry';
 
 describe('homepage text motion', () => {
   let root: HTMLElement;
@@ -8,6 +8,7 @@ describe('homepage text motion', () => {
   let unregisterProjects: () => void;
   let motion: gsap.MatchMedia | undefined;
   let reducedMotion: boolean;
+  let compactCopy: boolean;
   let observe: jasmine.Spy;
   let unobserve: jasmine.Spy;
   let disconnect: jasmine.Spy;
@@ -15,10 +16,13 @@ describe('homepage text motion', () => {
 
   beforeEach(() => {
     reducedMotion = false;
+    compactCopy = false;
     const matchMedia = window.matchMedia.bind(window);
     spyOn(window, 'matchMedia').and.callFake((query) => {
       const media = matchMedia(query);
-      Object.defineProperty(media, 'matches', { value: !reducedMotion });
+      Object.defineProperty(media, 'matches', {
+        value: query.startsWith('(max-width:') ? compactCopy : !reducedMotion,
+      });
       return media;
     });
     observe = jasmine.createSpy('observe');
@@ -286,6 +290,27 @@ describe('homepage text motion', () => {
     intersect(group, 0.5);
     intersect(group, 0.08, 800);
     expect(animation(title).reversed()).toBeTrue();
+  });
+
+  it('reveals compact multiline headings with a single short opacity and transform tween', () => {
+    compactCopy = true;
+    motion = animateHomeText(root, registry);
+    const group = element('.contact-copy');
+    const title = element('.contact-copy h2');
+    intersect(group, 0);
+    intersect(group, 0.5);
+    const entrance = animation(title);
+    const tweens = entrance.getTweensOf(title);
+
+    expect(tweens.length).toBe(1);
+    expect(tweens[0].duration()).toBeLessThan(0.3);
+    entrance.pause(0.08);
+    expect(title.style.opacity).not.toBe('');
+    expect(title.style.transform).not.toBe('');
+    expect(title.style.clipPath).toBe('');
+    entrance.progress(1);
+    expect(title.style.opacity).toBe('');
+    expect(title.style.transform).toBe('');
   });
 
   it('keeps the first contact line revealed when the second beat starts', () => {

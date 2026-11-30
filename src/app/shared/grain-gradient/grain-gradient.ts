@@ -9,6 +9,7 @@ import {
   NgZone,
   viewChild,
 } from '@angular/core';
+import {FINE_POINTER_MOTION_QUERY} from '../animations/motion-media';
 import {
   GRAIN_CHAPTER_PALETTES,
   type GrainChapter,
@@ -49,6 +50,7 @@ export class GrainGradient {
       const hasFixedPalette = this.chapter() !== undefined;
       const host = this.element.nativeElement;
       const view = host.ownerDocument.defaultView;
+      const homeMotion = hasFixedPalette ? undefined : view?.matchMedia(FINE_POINTER_MOTION_QUERY);
       const surface = this.surface().nativeElement;
       const interactionRoot = host.parentElement!;
       let palette = this.palette();
@@ -102,7 +104,7 @@ export class GrainGradient {
           retried = true;
           retry = view.setTimeout(() => {
             retry = undefined;
-            show();
+            syncRenderer();
           }, CONTEXT_RETRY_DELAY);
         }
       };
@@ -116,26 +118,41 @@ export class GrainGradient {
         renderer = undefined;
       };
 
-      // The archive can detach without destroying its component. Observe the
-      // backdrop itself so scrolling within an active route keeps it live.
-      const ViewportObserver = hasFixedPalette ? view?.IntersectionObserver : undefined;
+      // Cached routes can detach without being destroyed. Watch the fixed
+      // backdrop itself so detaching releases WebGL until it returns to view.
+      const ViewportObserver = view?.IntersectionObserver;
+      let inView = !ViewportObserver;
+      const syncRenderer = () => {
+        // The CSS palette still follows the home chapters on touch devices.
+        // On desktop, leave the initial load window to the hero.
+        const canRender = hasFixedPalette || (homeMotion?.matches && host.ownerDocument.readyState === 'complete');
+        if (inView && canRender) {
+          show();
+        } else {
+          hide();
+        }
+      };
       const observer = ViewportObserver
         ? new ViewportObserver((entries) => {
-          if (entries.at(-1)?.isIntersecting && host.isConnected) {
-            show();
-          } else {
-            hide();
-          }
+          inView = entries.at(-1)?.isIntersecting === true;
+          syncRenderer();
         })
         : undefined;
-      if (observer) {
-        observer.observe(host);
-      } else {
-        show();
+      observer?.observe(host);
+      if (homeMotion) {
+        homeMotion.addEventListener('change', syncRenderer);
+        if (host.ownerDocument.readyState !== 'complete') {
+          view?.addEventListener('load', syncRenderer, { once: true });
+        }
+      }
+      if (!observer) {
+        syncRenderer();
       }
 
       onCleanup(() => {
         observer?.disconnect();
+        homeMotion?.removeEventListener('change', syncRenderer);
+        view?.removeEventListener('load', syncRenderer);
         hide();
         stopPalette?.();
         surface.style.removeProperty('--grain-bottom');

@@ -107,6 +107,13 @@ describe('grain gradient motion', () => {
     expect(shader.setSpeed.calls.mostRecent().args[0]).toBe(0.65);
   });
 
+  it('pauses the ambient loop when the desktop viewport scrolls', () => {
+    dispose = attachGrainGradientMotion(root, shader);
+    shader.setSpeed.calls.reset();
+    window.dispatchEvent(new Event('scroll'));
+    expect(shader.setSpeed).toHaveBeenCalledOnceWith(0);
+  });
+
   it('pauses the ambient loop through a burst of mobile scroll or viewport events', () => {
     changeMedia(coarsePointer, true);
     jasmine.clock().install();

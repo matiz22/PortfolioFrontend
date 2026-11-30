@@ -14,7 +14,6 @@ export function attachGrainGradientMotion(
   }
 
   const reducedMotion = view.matchMedia('(prefers-reduced-motion: reduce)');
-  const touch = view.matchMedia('(pointer: coarse)').matches;
   let frame: number | undefined;
   let scrollIdle: number | undefined;
   let lastTime = 0;
@@ -109,11 +108,9 @@ export function attachGrainGradientMotion(
   root.addEventListener('pointerleave', onPointerLeave);
   root.addEventListener('pointercancel', onPointerLeave);
   view.addEventListener('blur', onPointerLeave);
-  const viewport = touch ? view.visualViewport : undefined;
-  if (touch) {
-    view.addEventListener('scroll', pauseDuringScroll, { passive: true });
-    viewport?.addEventListener('resize', pauseDuringScroll);
-  }
+  const viewport = view.matchMedia('(pointer: coarse)').matches ? view.visualViewport : undefined;
+  view.addEventListener('scroll', pauseDuringScroll, { passive: true });
+  viewport?.addEventListener('resize', pauseDuringScroll);
   root.ownerDocument.addEventListener('visibilitychange', updateMotion);
   reducedMotion.addEventListener('change', updateMotion);
   updateMotion();
@@ -125,11 +122,9 @@ export function attachGrainGradientMotion(
     root.removeEventListener('pointerleave', onPointerLeave);
     root.removeEventListener('pointercancel', onPointerLeave);
     view.removeEventListener('blur', onPointerLeave);
-    if (touch) {
-      view.removeEventListener('scroll', pauseDuringScroll);
-      viewport?.removeEventListener('resize', pauseDuringScroll);
-      view.clearTimeout(scrollIdle);
-    }
+    view.removeEventListener('scroll', pauseDuringScroll);
+    viewport?.removeEventListener('resize', pauseDuringScroll);
+    view.clearTimeout(scrollIdle);
     root.ownerDocument.removeEventListener('visibilitychange', updateMotion);
     reducedMotion.removeEventListener('change', updateMotion);
   };

@@ -1,10 +1,11 @@
-import { gsap } from 'gsap';
-import { MOTION_ALLOWED_QUERY } from '../../shared/animations/motion-media';
-import type { HomeCopyConfig, HomeCopyRegistration, HomeCopyRegistry } from '../../shared/animations/home-copy-registry';
+import {gsap} from 'gsap';
+import {MOTION_ALLOWED_QUERY} from '../../shared/animations/motion-media';
+import type {HomeCopyConfig, HomeCopyRegistration, HomeCopyRegistry} from '../../shared/animations/home-copy-registry';
 
 const ENTER_RATIO = 0.48;
 const EXIT_RATIO = 0.28;
 const NAV_CLEARANCE = 72;
+const COMPACT_COPY_QUERY = '(max-width: 47.999rem)';
 const OPEN_WIPE = 'inset(-0.16em -0.16em -0.16em -0.16em)';
 const VERTICAL_WIPE = 'inset(100% -0.16em -0.16em -0.16em)';
 const SIDE_WIPE = 'inset(-0.16em 100% -0.16em -0.16em)';
@@ -23,6 +24,7 @@ class CopyReveal {
     readonly group: HTMLElement,
     readonly heading: HTMLElement,
     readonly config: HomeCopyConfig,
+    private readonly compactCopy: MediaQueryList,
   ) {
     this.details = config.details ? Array.from(group.querySelectorAll(config.details)) : [];
     this.focusScope = (config.focusScope && group.closest<HTMLElement>(config.focusScope)) || group;
@@ -74,8 +76,10 @@ class CopyReveal {
   }
 
   private createTransition(): void {
-    const { effect, duration = 0.42, stagger = 0.09 } = this.config;
+    const { duration = 0.42, stagger = 0.09 } = this.config;
     const title = this.heading;
+    const compact = this.compactCopy.matches;
+    const effect = compact ? undefined : this.config.effect;
     this.transition = gsap.context(() => {
       const timeline = this.animation = gsap.timeline({
         paused: true,
@@ -84,8 +88,8 @@ class CopyReveal {
         onReverseComplete: () => this.settle(false),
       });
       const hidden = { opacity: 0, y: 6 };
-      const visible: gsap.TweenVars = { opacity: 1, y: 0, duration };
-      let detailsStart = duration * 0.45;
+      const visible = { opacity: 1, y: 0, duration: compact ? Math.min(duration, 0.24) : duration };
+      let detailsStart = visible.duration * 0.45;
       if (effect === 'wipe' || effect === 'mask') {
         timeline.fromTo(title, { ...hidden, y: effect === 'wipe' ? 0 : 6, clipPath: effect === 'wipe' ? SIDE_WIPE : VERTICAL_WIPE },
           { ...visible, clipPath: OPEN_WIPE }, 0);
@@ -122,7 +126,7 @@ class CopyReveal {
       }
       if (this.details.length) {
         timeline.fromTo(this.details, { opacity: 0, y: 5 }, {
-          opacity: 1, y: 0, duration: 0.3, stagger: 0.045,
+          opacity: 1, y: 0, duration: compact ? 0.22 : 0.3, stagger: 0.045,
         }, detailsStart);
       }
     });
@@ -136,6 +140,7 @@ export function animateHomeText(root: HTMLElement, registry: HomeCopyRegistry): 
     return motion;
   }
 
+  const compactCopy = view.matchMedia(COMPACT_COPY_QUERY);
   motion.add(MOTION_ALLOWED_QUERY, () => {
     const reveals = new Map<HTMLElement, CopyReveal>();
     const doc = root.ownerDocument;
@@ -220,7 +225,7 @@ export function animateHomeText(root: HTMLElement, registry: HomeCopyRegistry): 
       remove(registration);
       const heading = group.querySelector<HTMLElement>(config.heading);
       if (!heading) return;
-      const reveal = new CopyReveal(group, heading, config);
+      const reveal = new CopyReveal(group, heading, config, compactCopy);
       reveals.set(group, reveal);
       requestAnchorEntrance(reveal, anchor());
       observer.observe(group);

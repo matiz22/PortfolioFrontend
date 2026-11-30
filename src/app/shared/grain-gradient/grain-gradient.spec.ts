@@ -1,4 +1,5 @@
 import {TestBed} from '@angular/core/testing';
+import {FINE_POINTER_MOTION_QUERY} from '../animations/motion-media';
 import {GrainGradient} from './grain-gradient';
 import {GRAIN_CHAPTER_PALETTES} from './grain-gradient-palette';
 
@@ -55,8 +56,10 @@ describe('GrainGradient on touch-first devices', () => {
     host.style.setProperty('--grain-viewport-height', '844px');
     const style = getComputedStyle(host);
     expect(style.position).toBe('fixed');
-    expect(style.bottom).toBe('auto');
     expect(style.animationName).toBe('none');
+    const viewportBounds = host.getBoundingClientRect();
+    expect(viewportBounds.top).toBe(0);
+    expect(viewportBounds.height).toBe(844);
 
     const surface = host.querySelector<HTMLElement>('.grain-surface')!;
     const bounds = surface.getBoundingClientRect();
@@ -94,6 +97,48 @@ describe('GrainGradient on touch-first devices', () => {
     const host: HTMLElement = fixture.nativeElement;
     expect(contexts).toHaveBeenCalledWith('webgl2', jasmine.objectContaining({ powerPreference: 'low-power' }));
     expect(host.style.getPropertyValue('--grain-bottom')).toBe(GRAIN_CHAPTER_PALETTES.work[1].join(' '));
+    expect(host.querySelector('canvas')).toBeNull();
+  });
+});
+
+describe('GrainGradient on the homepage', () => {
+  it('keeps the CSS backdrop until the page is loaded and desktop motion is available', async () => {
+    const readyState = spyOnProperty(document, 'readyState').and.returnValue('loading');
+    const desktopMotion = Object.assign(new EventTarget(), { matches: false });
+    const matchMedia = window.matchMedia.bind(window);
+    spyOn(window, 'matchMedia').and.callFake(query => query === FINE_POINTER_MOTION_QUERY
+      ? desktopMotion as unknown as MediaQueryList
+      : matchMedia(query));
+    const contexts = spyOn(HTMLCanvasElement.prototype, 'getContext').and.returnValue(null);
+    const fallback = new Promise<void>(resolve => spyOn(console, 'warn').and.callFake(() => resolve()));
+    let notify!: () => void;
+    const observer = jasmine.createSpyObj<IntersectionObserver>('IntersectionObserver', ['observe', 'disconnect']);
+    spyOn(window, 'IntersectionObserver').and.callFake(function (callback) {
+      notify = () => callback([{ isIntersecting: true } as IntersectionObserverEntry], observer);
+      return observer;
+    });
+    const fixture = TestBed.createComponent(GrainGradient);
+    fixture.detectChanges();
+    notify();
+    desktopMotion.matches = true;
+    desktopMotion.dispatchEvent(new Event('change'));
+    await fixture.whenStable();
+    expect(contexts).not.toHaveBeenCalled();
+
+    desktopMotion.matches = false;
+    desktopMotion.dispatchEvent(new Event('change'));
+    readyState.and.returnValue('complete');
+    window.dispatchEvent(new Event('load'));
+    await fixture.whenStable();
+    const host: HTMLElement = fixture.nativeElement;
+    expect(host.querySelector('canvas')).toBeNull();
+    expect(host.style.getPropertyValue('--grain-bottom')).toBe(GRAIN_CHAPTER_PALETTES.hero[1].join(' '));
+    expect(contexts).not.toHaveBeenCalled();
+
+    desktopMotion.matches = true;
+    desktopMotion.dispatchEvent(new Event('change'));
+    await fallback;
+    expect(contexts).toHaveBeenCalledWith('webgl2', jasmine.any(Object));
     expect(host.querySelector('canvas')).toBeNull();
   });
 });
