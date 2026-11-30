@@ -1,5 +1,5 @@
 import {TestBed} from '@angular/core/testing';
-import {FINE_POINTER_MOTION_QUERY} from '../animations/motion-media';
+import {MOTION_ALLOWED_QUERY} from '../animations/motion-media';
 import {GrainGradient} from './grain-gradient';
 import {GRAIN_CHAPTER_PALETTES} from './grain-gradient-palette';
 
@@ -102,13 +102,18 @@ describe('GrainGradient on touch-first devices', () => {
 });
 
 describe('GrainGradient on the homepage', () => {
-  it('keeps the CSS backdrop until the page is loaded and desktop motion is available', async () => {
+  it('allows the shader on touch after load when reduced motion is off', async () => {
     const readyState = spyOnProperty(document, 'readyState').and.returnValue('loading');
-    const desktopMotion = Object.assign(new EventTarget(), { matches: false });
+    const motion = Object.assign(new EventTarget(), { matches: true });
     const matchMedia = window.matchMedia.bind(window);
-    spyOn(window, 'matchMedia').and.callFake(query => query === FINE_POINTER_MOTION_QUERY
-      ? desktopMotion as unknown as MediaQueryList
-      : matchMedia(query));
+    spyOn(window, 'matchMedia').and.callFake(query => {
+      if (query === MOTION_ALLOWED_QUERY) return motion as unknown as MediaQueryList;
+      const media = matchMedia(query);
+      if (query.includes('pointer') || query.includes('hover')) {
+        Object.defineProperty(media, 'matches', { value: query === '(pointer: coarse)' });
+      }
+      return media;
+    });
     const contexts = spyOn(HTMLCanvasElement.prototype, 'getContext').and.returnValue(null);
     const fallback = new Promise<void>(resolve => spyOn(console, 'warn').and.callFake(() => resolve()));
     let notify!: () => void;
@@ -120,13 +125,11 @@ describe('GrainGradient on the homepage', () => {
     const fixture = TestBed.createComponent(GrainGradient);
     fixture.detectChanges();
     notify();
-    desktopMotion.matches = true;
-    desktopMotion.dispatchEvent(new Event('change'));
     await fixture.whenStable();
     expect(contexts).not.toHaveBeenCalled();
 
-    desktopMotion.matches = false;
-    desktopMotion.dispatchEvent(new Event('change'));
+    motion.matches = false;
+    motion.dispatchEvent(new Event('change'));
     readyState.and.returnValue('complete');
     window.dispatchEvent(new Event('load'));
     await fixture.whenStable();
@@ -135,8 +138,8 @@ describe('GrainGradient on the homepage', () => {
     expect(host.style.getPropertyValue('--grain-bottom')).toBe(GRAIN_CHAPTER_PALETTES.hero[1].join(' '));
     expect(contexts).not.toHaveBeenCalled();
 
-    desktopMotion.matches = true;
-    desktopMotion.dispatchEvent(new Event('change'));
+    motion.matches = true;
+    motion.dispatchEvent(new Event('change'));
     await fallback;
     expect(contexts).toHaveBeenCalledWith('webgl2', jasmine.any(Object));
     expect(host.querySelector('canvas')).toBeNull();

@@ -9,7 +9,7 @@ import {
   NgZone,
   viewChild,
 } from '@angular/core';
-import {FINE_POINTER_MOTION_QUERY} from '../animations/motion-media';
+import {MOTION_ALLOWED_QUERY} from '../animations/motion-media';
 import {
   GRAIN_CHAPTER_PALETTES,
   type GrainChapter,
@@ -50,7 +50,7 @@ export class GrainGradient {
       const hasFixedPalette = this.chapter() !== undefined;
       const host = this.element.nativeElement;
       const view = host.ownerDocument.defaultView;
-      const homeMotion = hasFixedPalette ? undefined : view?.matchMedia(FINE_POINTER_MOTION_QUERY);
+      const homeMotion = hasFixedPalette ? undefined : view?.matchMedia(MOTION_ALLOWED_QUERY);
       const surface = this.surface().nativeElement;
       const interactionRoot = host.parentElement!;
       let palette = this.palette();
@@ -123,8 +123,8 @@ export class GrainGradient {
       const ViewportObserver = view?.IntersectionObserver;
       let inView = !ViewportObserver;
       const syncRenderer = () => {
-        // The CSS palette still follows the home chapters on touch devices.
-        // On desktop, leave the initial load window to the hero.
+        // Start the homepage shader after the hero's load window. The CSS
+        // palette still follows the chapters when reduced motion is enabled.
         const canRender = hasFixedPalette || (homeMotion?.matches && host.ownerDocument.readyState === 'complete');
         if (inView && canRender) {
           show();
