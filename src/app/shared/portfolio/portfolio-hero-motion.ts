@@ -5,6 +5,12 @@ export function animatePortfolioHero(root: HTMLElement): () => void {
   const copy = root.querySelector<HTMLElement>('[data-case-copy]');
   if (!view || !copy) return () => undefined;
 
+  // The page transition already moves the incoming hero as part of its snapshot.
+  if (view.CSS.supports('selector(:active-view-transition)') &&
+      root.ownerDocument.documentElement.matches(':active-view-transition')) {
+    return () => undefined;
+  }
+
   const actions = root.querySelector<HTMLElement>('[data-case-actions]');
   const preview = root.querySelector<HTMLElement>('.case-preview');
   const artwork = preview?.querySelector('img');
