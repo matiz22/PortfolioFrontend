@@ -6,11 +6,10 @@
 }
 
 .project-preview {
-  @include portfolio-card.compact-pills;
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: 1fr auto auto;
+  grid-template-rows: 1fr repeat(3, auto);
   overflow: hidden;
   isolation: isolate;
   border: 1px solid rgb(255 255 255 / 9%);
@@ -90,7 +89,7 @@
   // Touch, SSR, reduced motion and failed JS loading keep it fully open.
   position: relative;
   z-index: 2;
-  grid-area: 3 / 1;
+  grid-area: 4 / 1;
   overflow: hidden;
 }
 
@@ -126,6 +125,10 @@
   // Title comes first in DOM/tab order, ahead of the revealed action links.
   grid-area: 2 / 1;
   padding: 0.875rem 1rem;
+
+  &:has(+ .project-preview-technologies) {
+    padding-block-end: 0;
+  }
 }
 
 .project-preview-title {
@@ -161,11 +164,13 @@
 }
 
 .project-preview-technologies {
-  margin-top: 0.625rem;
+  grid-area: 3 / 1 / 4 / -1;
+  margin-block: 0.625rem 0.875rem;
+  padding-inline: 1rem;
 }
 
 .project-preview-interactive {
-  grid-template-rows: 1fr auto;
+  grid-template-rows: 1fr auto auto;
 
   .project-preview-drawer {
     position: absolute;
@@ -180,7 +185,7 @@
 
 .project-preview-horizontal {
   grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-rows: 1fr auto;
+  grid-template-rows: 1fr auto auto;
 
   .project-preview-title {
     // Widths change during a row expansion, so the caption must keep a constant
@@ -193,9 +198,9 @@
   }
 
   .project-preview-technologies {
-    // Narrowing a card can push pills onto a hidden second line; holding the
-    // reserved preview height keeps the caption height width-independent.
-    min-block-size: var(--home-metadata-preview-size, none);
+    // Span both columns so the opening drawer cannot rewrap the stack.
+    box-sizing: border-box;
+    inline-size: var(--project-stack-inline-size, auto);
   }
 
   .project-preview-drawer {
@@ -232,7 +237,7 @@
 @media (width < 48rem) {
   .project-preview:not(.project-preview-horizontal, .project-preview-interactive) {
     // Extra height belongs to the copy, not to photos on shorter-content cards.
-    grid-template-rows: auto auto 1fr;
+    grid-template-rows: auto auto auto 1fr;
 
     .project-preview-visual {
       aspect-ratio: 16 / 11;

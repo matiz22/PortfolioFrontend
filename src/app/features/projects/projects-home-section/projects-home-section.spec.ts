@@ -1,10 +1,12 @@
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {provideRouter} from '@angular/router';
 import {BehaviorSubject} from 'rxjs';
+import {gsap} from 'gsap';
 import {ApiState} from '../../../core/models/api.state';
 import {ProjectSummary} from '../../../core/models/summary/project';
 import {ProjectsService} from '../../../core/services/projects.service';
 import {ProjectsHomeSection} from './projects-home-section';
+import {animateProjectRows} from './projects-row-animation';
 
 describe('ProjectsHomeSection', () => {
   let fixture: ComponentFixture<ProjectsHomeSection>;
@@ -92,7 +94,7 @@ describe('ProjectsHomeSection', () => {
     expect(root.querySelector('.projects-home-skeleton, .project-preview')).toBeNull();
   });
 
-  it('keeps mobile photos and cards equal-sized despite different content and missing thumbnails', async () => {
+  it('shows full tech stacks and keeps card heights equal on mobile and desktop', async () => {
     state.next(ApiState.success([
       {
         ...projects[0],
@@ -106,19 +108,21 @@ describe('ProjectsHomeSection', () => {
     ]));
     await fixture.whenStable();
 
-    // A real narrow viewport exercises the CSS media query without resizing Karma.
+    // An iframe exercises the responsive styles without resizing Karma.
     const viewport = document.createElement('iframe');
     viewport.style.height = '900px';
     document.body.append(viewport);
     try {
-      const mobileDocument = viewport.contentDocument!;
+      const frameDocument = viewport.contentDocument!;
       for (const style of document.head.querySelectorAll('style, link[rel="stylesheet"]')) {
-        mobileDocument.head.append(style.cloneNode(true));
+        frameDocument.head.append(style.cloneNode(true));
       }
-      const root: HTMLElement = fixture.nativeElement;
-      mobileDocument.body.append(root);
+      frameDocument.body.innerHTML = (fixture.nativeElement as HTMLElement).outerHTML;
+      const root = frameDocument.body.firstElementChild as HTMLElement;
       const cards = Array.from(root.querySelectorAll<HTMLElement>('.project-preview'));
       const visuals = Array.from(root.querySelectorAll<HTMLElement>('.project-preview-visual'));
+      const stack = cards[0].querySelector<HTMLElement>('.project-preview-technologies')!;
+      const lastPill = stack.lastElementChild!;
       expect(cards.length).toBe(3);
       expect(root.querySelectorAll('.project-preview-fallback').length).toBe(2);
 
@@ -126,6 +130,7 @@ describe('ProjectsHomeSection', () => {
         viewport.style.width = `${width}px`;
         const heights = cards.map(card => card.getBoundingClientRect().height);
         const photoHeights = visuals.map(visual => visual.getBoundingClientRect().height);
+        expect(lastPill.getBoundingClientRect().bottom).toBeLessThanOrEqual(stack.getBoundingClientRect().bottom);
         expect(heights[0]).withContext(`${width}px card height`).toBeGreaterThan(0);
         for (let index = 0; index < cards.length; index++) {
           expect(heights[index]).withContext(`${width}px card ${index}`).toBeCloseTo(heights[0], 1);
@@ -133,6 +138,32 @@ describe('ProjectsHomeSection', () => {
           const description = cards[index].querySelector<HTMLElement>('.project-preview-description')!;
           expect(description.scrollHeight).withContext(`${width}px description ${index}`)
             .toBeLessThanOrEqual(description.clientHeight);
+        }
+      }
+
+      for (const width of [1024, 1280]) {
+        viewport.style.width = `${width}px`;
+        const motion = gsap.context(context => animateProjectRows(root, context), root);
+        try {
+          const height = cards[0].offsetHeight;
+          const restingWidth = cards[0].offsetWidth;
+          expect(cards.map(card => card.offsetHeight)).toEqual([height, height, height]);
+          expect(cards[1].offsetWidth).toBe(restingWidth);
+
+          const restingStack = stack.getBoundingClientRect();
+          for (const active of [cards[1], cards[0]]) {
+            active.querySelector('a')!.focus();
+            expect(active.getAttribute('data-project-expanded')).toBe('true');
+            expect(active.offsetWidth).toBeGreaterThan(restingWidth);
+            expect(cards.map(card => card.offsetHeight)).toEqual([height, height, height]);
+            const bounds = stack.getBoundingClientRect();
+            expect(bounds.width).toBeCloseTo(restingStack.width, 1);
+            expect(bounds.right).toBeLessThanOrEqual(cards[0].getBoundingClientRect().right);
+            expect(lastPill.getBoundingClientRect().bottom).toBeLessThanOrEqual(bounds.bottom);
+          }
+        } finally {
+          (frameDocument.activeElement as HTMLElement).blur();
+          motion.revert();
         }
       }
     } finally {

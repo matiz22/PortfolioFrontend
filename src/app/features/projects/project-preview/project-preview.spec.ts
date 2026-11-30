@@ -1,7 +1,7 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
-import { ProjectSummary } from '../../../core/models/summary/project';
-import { ProjectPreview } from './project-preview';
+import {ComponentFixture, TestBed} from '@angular/core/testing';
+import {provideRouter} from '@angular/router';
+import {ProjectSummary} from '../../../core/models/summary/project';
+import {ProjectPreview} from './project-preview';
 
 describe('ProjectPreview', () => {
   let fixture: ComponentFixture<ProjectPreview>;
@@ -96,22 +96,20 @@ describe('ProjectPreview', () => {
       .toEqual(project.technologies.map(technology => technology.name));
   });
 
-  it('keeps a narrow preview compact even when it has extra pill rows', async () => {
-    const card = root.querySelector<HTMLElement>('.project-preview')!;
+  it('shows all technology names in a narrow preview', async () => {
     root.style.width = '180px';
-    card.classList.add('project-preview-horizontal');
-    const initialHeight = card.offsetHeight;
     const technologies = Array.from({ length: 12 }, (_, id) => ({ id, name: `Technology ${id}` }));
+    technologies.push({ id: 12, name: 'VeryLongTechnologyNameWithoutSpaces' });
     fixture.componentRef.setInput('project', { ...project, technologies });
     await fixture.whenStable();
     const list = root.querySelector<HTMLElement>('.project-preview-technologies')!;
-    const pills = Array.from(root.querySelectorAll('.project-preview-technologies li'));
+    const pills = Array.from(list.querySelectorAll('li'));
     expect(pills.length).toBe(technologies.length);
-    expect(card.offsetHeight).toBe(initialHeight);
-    expect(initialHeight).toBeGreaterThan(0);
-    expect(getComputedStyle(list).overflowY).toBe('hidden');
-    expect(pills[0].getBoundingClientRect().bottom).toBeLessThanOrEqual(list.getBoundingClientRect().bottom);
-    expect(list.scrollHeight).toBeGreaterThan(list.clientHeight);
+    expect(list.scrollHeight).toBe(list.clientHeight);
+    expect(pills.at(-1)!.getBoundingClientRect().top).toBeGreaterThan(pills[0].getBoundingClientRect().bottom);
+    for (const pill of pills) {
+      expect(pill.scrollWidth).toBe(pill.clientWidth);
+    }
   });
 
   it('opens the desktop drawer beside the image instead of covering it', () => {
@@ -130,7 +128,7 @@ describe('ProjectPreview', () => {
     expect(card.offsetHeight).toBe(height);
   });
 
-  it('wraps long titles and keeps the full description readable in the desktop drawer', async () => {
+  it('reserves two title lines and keeps the full description readable in the desktop drawer', async () => {
     fixture.componentRef.setInput('project', {
       ...project,
       title: 'A developer toolkit for everyday development and prototyping with many different frameworks',
@@ -148,10 +146,10 @@ describe('ProjectPreview', () => {
     card.style.setProperty('--project-brief-width', '220px');
     drawer.style.width = '220px';
 
-    for (const text of [title, description]) {
-      expect(text.clientHeight).toBeGreaterThan(2 * parseFloat(getComputedStyle(text).lineHeight));
-      expect(text.scrollHeight).toBe(text.clientHeight);
-    }
+    expect(title.clientHeight).toBe(2 * parseFloat(getComputedStyle(title).lineHeight));
+    expect(title.scrollHeight).toBeGreaterThan(title.clientHeight);
+    expect(description.clientHeight).toBeGreaterThan(2 * parseFloat(getComputedStyle(description).lineHeight));
+    expect(description.scrollHeight).toBe(description.clientHeight);
     expect(brief.scrollHeight).toBeGreaterThan(brief.clientHeight);
     brief.scrollTop = brief.scrollHeight;
     expect(description.getBoundingClientRect().bottom).toBeLessThan(brief.getBoundingClientRect().bottom);
