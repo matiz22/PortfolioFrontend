@@ -104,6 +104,7 @@ try {
   console.log('All five homepage summary sections retained their server-rendered cards without refetching.');
   console.log('Projects retained their server-rendered nodes and column geometry after hydration.');
   console.log('Chapter footer links and the Contact anchor survived hydration.');
+  console.log('Chapter history restored the scroll positions saved before Back and Forward.');
   console.log(`Contact social links (separate API): ${contact}`);
 } catch (error) {
   console.error(error.message);
@@ -207,6 +208,41 @@ function probe(entry, resultPath, api, socialPath, socialMode, socialLinks) {
       };
       requestAnimationFrame(check);
     });
+  }
+
+  async function checkChapterHistory(educationChapter) {
+    // Save positions inside each chapter so jumping to the fragment itself can't pass.
+    const remember = (chapter) => {
+      scrollTo({ top: scrollY + chapter.getBoundingClientRect().top + 120, behavior: 'instant' });
+      return { hash: location.hash, top: scrollY };
+    };
+    const education = remember(educationChapter);
+    const workChapter = document.querySelector('#work');
+    document.querySelector('app-header a[href="#work"]').click();
+    let alignedSince;
+    await waitForFrame((time) => {
+      const aligned = location.hash === '#work' && history.state?.navigationId &&
+        Math.abs(workChapter.getBoundingClientRect().top) <= 1;
+      alignedSince = aligned ? alignedSince ?? time : undefined;
+      return alignedSince !== undefined && time - alignedSince >= 200;
+    }, 'The header did not navigate to Work.');
+    if (history.scrollRestoration !== 'manual') {
+      throw new Error('The router lost control of scroll restoration after a chapter link.');
+    }
+    const work = remember(workChapter);
+
+    for (const [direction, { hash, top }] of [['back', education], ['forward', work]]) {
+      const leavingId = history.state.navigationId;
+      history[direction]();
+      let restoredSince;
+      await waitForFrame((time) => {
+        const currentId = history.state?.navigationId;
+        const restored = location.hash === hash && currentId && currentId !== leavingId &&
+          Math.abs(scrollY - top) <= 1;
+        restoredSince = restored ? restoredSince ?? time : undefined;
+        return restoredSince !== undefined && time - restoredSince >= 200;
+      }, `History ${direction} did not restore the saved scroll position for ${hash}.`);
+    }
   }
 
   async function check() {
@@ -345,6 +381,7 @@ function probe(entry, resultPath, api, socialPath, socialMode, socialLinks) {
       throw new Error(`Hydration changed the horizontal geometry: ${geometry} → ${hydratedGeometry}.`);
     }
     checkChapterNavigation();
+    await checkChapterHistory(educationChapter);
     return `${socialMode}; fetched once in the browser, email and form preserved`;
   }
 
