@@ -1,5 +1,7 @@
-import { afterNextRender, Component, ElementRef, inject, ChangeDetectionStrategy } from '@angular/core';
+import { afterNextRender, Component, DestroyRef, ElementRef, inject, ChangeDetectionStrategy } from '@angular/core';
 import { DOCUMENT, NgTemplateOutlet, ViewportScroller } from '@angular/common';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { NavigationStart, Router, Scroll } from '@angular/router';
 import { Footer } from "../../shared/footer/footer";
 import { HeroSection } from "../hero/hero-section/hero-section";
 import { AboutMeSection } from "../about-me/about-me-section/about-me-section";
@@ -20,6 +22,7 @@ import { HomeCopyRegistry } from '../../shared/animations/home-copy-registry';
 import { RouteAttachment } from '../../core/models/route-attachment';
 import { StatusAnnouncer } from '../../shared/status-announcer/status-announcer';
 import { ChapterLoading, ChapterLoadingRegistry } from './chapter-loading';
+import { animateChapterScroll } from './chapter-scroll';
 
 const ABOUT_SERVICE_FRAGMENTS = new Set(['about-web', 'about-apps', 'about-ai']);
 
@@ -40,9 +43,31 @@ export class HomePage implements RouteAttachment {
   private readonly document = inject(DOCUMENT);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly viewportScroller = inject(ViewportScroller);
+  private cancelChapterScroll?: () => void;
 
   constructor() {
     afterNextRender(() => this.scrollToInitialFragment(this.host.nativeElement));
+    inject(Router).events.pipe(takeUntilDestroyed()).subscribe((event) => {
+      if (event instanceof NavigationStart || event instanceof Scroll) {
+        this.stopChapterScroll();
+      }
+      if (!(event instanceof Scroll) || !event.anchor || event.position ||
+          event.scrollBehavior === 'manual') {
+        return;
+      }
+      const view = this.document.defaultView;
+      const root = this.host.nativeElement;
+      const target = this.document.getElementById(event.anchor);
+      if (view && root.isConnected && target?.hasAttribute('data-grain-chapter') && root.contains(target)) {
+        const motion = view.matchMedia(MOTION_ALLOWED_QUERY);
+        if (motion.matches) {
+          this.cancelChapterScroll = animateChapterScroll(view, target, motion);
+        } else {
+          this.viewportScroller.scrollToAnchor(event.anchor, { behavior: 'instant' });
+        }
+      }
+    });
+    inject(DestroyRef).onDestroy(() => this.stopChapterScroll());
     afterNextRenderMotion(async () => {
       const [{ animateHomeText }] = await Promise.all([
         import('./home-text-motion'), this.document.fonts.ready,
@@ -58,7 +83,13 @@ export class HomePage implements RouteAttachment {
   }
 
   onRouteDetach(): void {
+    this.stopChapterScroll();
     this.motionLifecycle.detach();
+  }
+
+  private stopChapterScroll(): void {
+    this.cancelChapterScroll?.();
+    this.cancelChapterScroll = undefined;
   }
 
   protected reloadPage(): void {

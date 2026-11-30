@@ -197,6 +197,18 @@ function probe(entry, resultPath, api, socialPath, socialMode, socialLinks) {
     });
   }
 
+  function waitForFrame(condition, message) {
+    const deadline = performance.now() + 3000;
+    return new Promise((resolve, reject) => {
+      const check = (time) => {
+        if (condition(time)) resolve();
+        else if (time >= deadline) reject(new Error(message));
+        else requestAnimationFrame(check);
+      };
+      requestAnimationFrame(check);
+    });
+  }
+
   async function check() {
     await document.fonts.ready;
     if (!matchMedia('(min-width: 80rem)').matches) {
@@ -269,6 +281,35 @@ function probe(entry, resultPath, api, socialPath, socialMode, socialLinks) {
     if (!contact.host.hasAttribute('ngh') || requested.includes(socialPath)) {
       throw new Error('Contact initialized before reaching its viewport.');
     }
+
+    const education = summaries.at(-1).host;
+    const educationChapter = education.closest('#education');
+    const start = scrollY;
+    const destination = start + educationChapter.getBoundingClientRect().top;
+    const earlierChapter = document.querySelector('#experience');
+    document.querySelector('app-header a[href="#education"]').click();
+    try {
+      await waitForFrame(() => scrollY > start + 100 && scrollY < destination - 100,
+        'The header link did not animate through the page.');
+      // Simulate a deferred chapter growing while the destination is still offscreen.
+      earlierChapter.style.minBlockSize = `${earlierChapter.offsetHeight + innerHeight}px`;
+      let alignedSince;
+      await waitForFrame((time) => {
+        if (Math.abs(educationChapter.getBoundingClientRect().top) > 1) {
+          alignedSince = undefined;
+          return false;
+        }
+        alignedSince ??= time;
+        return time - alignedSince > 200;
+      }, 'The header link did not stay aligned with Education after the layout shifted.');
+      await waitForHydration(education);
+      if (location.hash !== '#education' || document.activeElement !== educationChapter) {
+        throw new Error('The header link did not navigate to and focus Education.');
+      }
+    } finally {
+      earlierChapter.style.removeProperty('min-block-size');
+    }
+
     // Start at the bottom so any lazily activated pin can add space without
     // shifting the next test target (which is above it).
     for (const { host } of chapters.toReversed()) {
