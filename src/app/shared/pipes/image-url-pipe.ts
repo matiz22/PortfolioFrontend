@@ -1,10 +1,12 @@
-import {Pipe, PipeTransform} from '@angular/core';
-import {environment} from '../../../environments/environment';
+import {inject, Pipe, PipeTransform} from '@angular/core';
+import { RUNTIME_CONFIG } from '../../core/config/runtime-config';
 
 @Pipe({
   name: 'imageUrl'
 })
 export class ImageUrlPipe implements PipeTransform {
+
+  private readonly config = inject(RUNTIME_CONFIG);
 
   transform(relativePath: string | null | undefined): string {
     if (!relativePath) return '';
@@ -13,7 +15,7 @@ export class ImageUrlPipe implements PipeTransform {
       return relativePath;
     }
 
-    const baseUrl = environment.storageUrl || '';
+    const baseUrl = `${this.config.apiUrl}/storage`;
     return baseUrl ? `${baseUrl}/${relativePath}` : relativePath;
   }
 

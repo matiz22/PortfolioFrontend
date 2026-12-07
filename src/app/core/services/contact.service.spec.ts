@@ -8,7 +8,7 @@ import { ContactService } from './contact.service';
 describe('ContactService', () => {
   let service: ContactService;
   let http: HttpTestingController;
-  const url = `${environment.apiUrl}/${environment.version}/send-email`;
+  const url = `http://127.0.0.1:8000/api/${environment.version}/send-email`;
   const contact: Contact = {
     name: 'Ada Lovelace', email: 'ada@example.com', subject: 'A project', message: 'Let’s build it.', company: '',
   };

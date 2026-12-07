@@ -1,21 +1,11 @@
-import {LanguageOption} from '../app/core/models/languages';
+import { LanguageOption } from '../app/core/models/languages';
 
+// Deployment URLs come from runtime configuration.
 export const environment = {
-  production: false,
-  apiUrl: 'http://127.0.0.1:8000/api',
-  storageUrl: 'http://127.0.0.1:8000/storage',
   version: 'v1',
+  seoTitleSuffix: ' | Mateusz Malich',
   languagesOptions: [
-    {
-      code: 'pl',
-      label: 'Polski',
-      url: 'http://localhost:4000/'
-    },
-    {
-      code: 'en',
-      label: 'English',
-      url: 'http://localhost:4000/en/'
-    },
+    { code: 'pl', label: 'Polski', url: '/' },
+    { code: 'en', label: 'English', url: '/en/' },
   ] as LanguageOption[],
-  seoTitleSuffix: ' | Mateusz Malich'
 };

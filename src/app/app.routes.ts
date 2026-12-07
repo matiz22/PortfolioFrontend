@@ -18,7 +18,7 @@ export const routes: Routes = [
             seo: {
                 title: homeTitle,
                 description: $localize`:@@homeDescriptionMeta:I build AI assistants that draft reports and answer questions from company documents, with sources you can check and approval before reports go out.`,
-                ogImage: 'https://malich.dev/opengraph.png',
+                ogImage: '/opengraph.png',
                 robots: 'index, follow',
                 alternates: [
                     ...environment.languagesOptions.map(({ code, url }) => ({ hreflang: code, href: url })),

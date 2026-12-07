@@ -1,10 +1,13 @@
 import {
   AngularNodeAppEngine,
   createNodeRequestHandler,
+  createWebRequestFromNodeRequest,
   isMainModule,
   writeResponseToNodeResponse,
 } from '@angular/ssr/node';
 import express from 'express';
+import { loadServerRuntimeConfig } from './app/core/config/runtime-config.server';
+import { validateOrigin } from './app/core/config/runtime-config.model';
 import {join} from 'node:path';
 
 import { generateSitemapXml } from './sitemap-generator';
@@ -44,8 +47,13 @@ app.use(
  */
 app.get('/sitemap.xml', async (req, res, next) => {
   try {
-    const xml = await generateSitemapXml();
+    const config = loadServerRuntimeConfig();
+    const trustedHeaders = process.env['NG_TRUST_PROXY_HEADERS']?.split(',').map(header => header.trim());
+    const url = new URL(createWebRequestFromNodeRequest(req, trustedHeaders).url);
+    const frontendUrl = validateOrigin(url.origin, 'frontendUrl');
+    const xml = await generateSitemapXml(config.internalApiUrl, frontendUrl);
     res.header('Content-Type', 'application/xml');
+    res.header('Cache-Control', 'no-store');
     res.send(xml);
   } catch (error) {
     console.error('Sitemap generation failed:', error);
@@ -56,6 +64,8 @@ app.get('/sitemap.xml', async (req, res, next) => {
 app.use((req, res, next) => {
   if (req.aborted || res.destroyed) return;
 
+  // HTML contains deployment configuration and must not survive an environment switch in a cache.
+  res.setHeader('Cache-Control', 'no-store');
   angularApp
     .handle(req)
     .then((response) => {
@@ -76,14 +86,19 @@ app.use((req, res, next) => {
  * The server listens on the port defined by the `PORT` environment variable, or defaults to 4000.
  */
 if (isMainModule(import.meta.url)) {
-  const port = process.env['PORT'] || 4000;
-  app.listen(port, (error) => {
-    if (error) {
-      throw error;
-    }
-
-    console.log(`Node Express server listening on http://localhost:${port}`);
-  });
+  try {
+    // Fail before accepting traffic; builds/route discovery do not require deployment variables.
+    loadServerRuntimeConfig();
+    const port = process.env['PORT'] || 4000;
+    app.listen(port, (error) => {
+      if (error) throw error;
+      console.log(`Node Express server listening on http://localhost:${port}`);
+    });
+  } catch (error) {
+    // Angular installs an uncaughtException listener; throwing alone can exit with code 0.
+    console.error('Invalid runtime configuration:', error instanceof Error ? error.message : 'Unknown error');
+    process.exitCode = 1;
+  }
 }
 
 /**

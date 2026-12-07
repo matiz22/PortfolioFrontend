@@ -8,8 +8,8 @@ export interface SitemapSlugs {
   certifications: { slug: string, last_modified: string }[];
 }
 
-export async function generateSitemapXml(): Promise<string> {
-  const slugsUrl = `${environment.apiUrl}/${environment.version}/slugs`;
+export async function generateSitemapXml(apiUrl: string, frontendUrl: string): Promise<string> {
+  const slugsUrl = `${apiUrl}/api/${environment.version}/slugs`;
   
   const response = await fetch(slugsUrl);
   if (!response.ok) {
@@ -18,10 +18,8 @@ export async function generateSitemapXml(): Promise<string> {
 
   const data = await response.json() as SitemapSlugs;
   
-  // Base URL should ideally come from environment too
-  // We use the one from languagesOptions as a hint or default to the production one
-  const baseUrl = environment.languagesOptions.find(l => l.code === 'pl')?.url.replace(/\/$/, '') || 'https://malich.dev';
-  
+  const baseUrl = frontendUrl;
+
   const staticPages = [
     '', '/projects', '/realizations', '/education', '/certifications', '/jobs', '/privacy-policy'
   ];

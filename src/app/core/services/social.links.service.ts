@@ -3,6 +3,7 @@ import {ICrudService} from './base/services/crud.service';
 import {CrudOperations} from './base/operations/crud.operations';
 import {HttpClient} from '@angular/common/http';
 import {environment} from '../../../environments/environment';
+import { RUNTIME_CONFIG } from '../config/runtime-config';
 import {Observable} from 'rxjs';
 import {SocialLink} from '../models/social.link';
 import {SocialLinkDto} from '../dto/social.link';
@@ -24,7 +25,7 @@ export class SocialLinksService implements ICrudService<SocialLink> {
 
   constructor() {
     const http = inject(HttpClient);
-    this.baseUrl = `${environment.apiUrl}/${environment.version}/social-links/translated`;
+    this.baseUrl = `${inject(RUNTIME_CONFIG).apiUrl}/api/${environment.version}/social-links/translated`;
 
     this.crudOps = new CrudOperations(http, this.baseUrl, mapSocialLink, this.entityName);
 

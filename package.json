@@ -10,6 +10,7 @@
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
+    "test:runtime": "node --test tests/runtime-config.test.mjs",
     "serve:ssr:PortfolioFrontend": "node dist/PortfolioFrontend/server/server.mjs",
     "lint": "ng lint"
   },

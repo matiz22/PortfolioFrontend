@@ -1,6 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
 import { environment } from '../../../environments/environment';
+import { RUNTIME_CONFIG } from '../config/runtime-config';
 import { DOCUMENT } from '@angular/common';
 
 export interface AlternateLanguageLink {
@@ -25,6 +26,7 @@ export interface SeoData {
 export class SeoService {
   private readonly titleService = inject(Title);
   private readonly metaService = inject(Meta);
+  private readonly config = inject(RUNTIME_CONFIG);
   private readonly document = inject(DOCUMENT);
 
   updateAlternateLinks(links: readonly AlternateLanguageLink[] = []): void {
@@ -34,7 +36,7 @@ export class SeoService {
       const link = this.document.createElement('link');
       link.rel = 'alternate';
       link.hreflang = hreflang;
-      link.href = href;
+      link.href = new URL(href, this.config.frontendUrl).href;
       link.setAttribute('data-app-hreflang', '');
       this.document.head.appendChild(link);
     }
@@ -55,7 +57,8 @@ export class SeoService {
     this.metaService.updateTag({ name: 'robots', content: seo.robots || 'index, follow' });
 
     if (seo.ogImage) {
-      this.metaService.updateTag({ property: 'og:image', content: seo.ogImage });
+      const origin = seo.ogImage.startsWith('/storage/') ? this.config.apiUrl : this.config.frontendUrl;
+      this.metaService.updateTag({ property: 'og:image', content: new URL(seo.ogImage, origin).href });
     }
 
     if (seo.ogUrl) {

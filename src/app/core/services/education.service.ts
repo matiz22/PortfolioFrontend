@@ -8,6 +8,7 @@ import {HomeOperations} from './base/operations/home.operations';
 import {SummaryOperations} from './base/operations/summary.operations';
 import {HttpClient} from '@angular/common/http';
 import {environment} from '../../../environments/environment';
+import { RUNTIME_CONFIG } from '../config/runtime-config';
 import {Observable} from 'rxjs';
 import {Education} from '../models/education';
 import {EducationSummary} from '../models/summary/education';
@@ -37,7 +38,7 @@ export class EducationService implements ICrudService<Education>,
 
   constructor() {
     const http = inject(HttpClient);
-    this.baseUrl = `${environment.apiUrl}/${environment.version}/education/translated`;
+    this.baseUrl = `${inject(RUNTIME_CONFIG).apiUrl}/api/${environment.version}/education/translated`;
     this.homeUrl = `${this.baseUrl}/home-page`;
     this.summaryUrl = `${this.baseUrl}/summary`;
 

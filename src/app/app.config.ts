@@ -1,5 +1,7 @@
-import { ApplicationConfig, provideBrowserGlobalErrorListeners, inject } from '@angular/core';
+import { ApplicationConfig, provideBrowserGlobalErrorListeners, provideAppInitializer, inject } from '@angular/core';
 import { provideRouter, RouteReuseStrategy, withInMemoryScrolling, withViewTransitions, Router } from '@angular/router';
+
+import { RUNTIME_CONFIG } from './core/config/runtime-config';
 
 import { routes } from './app.routes';
 import { provideClientHydration, withEventReplay, withI18nSupport } from '@angular/platform-browser';
@@ -12,6 +14,7 @@ import { AppTitleStrategy } from './core/strategies/title.strategy';
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
+    provideAppInitializer(() => { inject(RUNTIME_CONFIG); }),
     provideRouter(
       routes,
       withViewTransitions({

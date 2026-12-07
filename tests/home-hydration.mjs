@@ -2,7 +2,9 @@ import {spawn} from 'node:child_process';
 import {once} from 'node:events';
 import {createServer} from 'node:http';
 
-// Run against `ng build --configuration local`, where the API URL is loopback.
+// Run against `ng build --configuration local` with an explicit runtime API origin.
+process.env['API_URL'] = 'http://127.0.0.1:8000';
+delete process.env['API_INTERNAL_URL'];
 const api = 'http://127.0.0.1:8000/api/';
 const socialMode = process.env['HYDRATION_SOCIAL_MODE'] ?? 'success';
 if (!['success', 'error', 'timeout'].includes(socialMode)) {

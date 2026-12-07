@@ -8,6 +8,7 @@ import {HomeOperations} from './base/operations/home.operations';
 import {SummaryOperations} from './base/operations/summary.operations';
 import {HttpClient} from '@angular/common/http';
 import {environment} from '../../../environments/environment';
+import { RUNTIME_CONFIG } from '../config/runtime-config';
 import {Observable} from 'rxjs';
 import {Certification} from '../models/certification';
 import {CertificationSummary} from '../models/summary/certification';
@@ -37,7 +38,7 @@ export class CertificationsService implements ICrudService<Certification>,
 
   constructor() {
     const http = inject(HttpClient);
-    this.baseUrl = `${environment.apiUrl}/${environment.version}/certifications/translated`;
+    this.baseUrl = `${inject(RUNTIME_CONFIG).apiUrl}/api/${environment.version}/certifications/translated`;
     this.homeUrl = `${this.baseUrl}/home-page`;
     this.summaryUrl = `${this.baseUrl}/summary`;
 

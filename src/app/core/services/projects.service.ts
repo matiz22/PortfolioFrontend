@@ -1,5 +1,6 @@
 import {inject, Injectable} from '@angular/core';
 import {environment} from '../../../environments/environment';
+import { RUNTIME_CONFIG } from '../config/runtime-config';
 import {HttpClient} from '@angular/common/http';
 import {ProjectDto} from '../dto/project';
 import {ProjectSummaryDto} from '../dto/summary/project';
@@ -38,7 +39,7 @@ export class ProjectsService implements ICrudService<Project>,
 
   constructor() {
     const http = inject(HttpClient);
-    this.baseUrl = `${environment.apiUrl}/${environment.version}/projects/translated`;
+    this.baseUrl = `${inject(RUNTIME_CONFIG).apiUrl}/api/${environment.version}/projects/translated`;
     this.homeUrl = `${this.baseUrl}/home-page`;
     this.summaryUrl = `${this.baseUrl}/summary`;
 

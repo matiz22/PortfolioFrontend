@@ -1,7 +1,6 @@
 import { inject, Injector, ProviderToken } from '@angular/core';
 import { ResolveFn } from '@angular/router';
 import { SeoData, SeoService } from '../services/seo.service';
-import { environment } from '../../../environments/environment';
 import { ISlugService } from '../services/base/services/slug.service';
 import { defer, switchMap, tap } from 'rxjs';
 import { ApiState } from '../models/api.state';
@@ -71,7 +70,7 @@ export function buildSeoFromModel<T extends Seoable>(
   if (data.thumbnail) {
     ogImage = data.thumbnail.startsWith('http')
       ? data.thumbnail
-      : `${environment.storageUrl}/${data.thumbnail}`;
+      : `/storage/${data.thumbnail}`;
   }
 
   return {

@@ -1,6 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
+import { RUNTIME_CONFIG } from '../config/runtime-config';
 import { HttpClient } from '@angular/common/http';
 import { ICrudService } from './base/services/crud.service';
 import { IHomeService } from './base/services/home.service';
@@ -37,7 +38,7 @@ export class RealizationsService implements ICrudService<Realization>,
 
   constructor() {
     const http = inject(HttpClient);
-    this.baseUrl = `${environment.apiUrl}/${environment.version}/realizations/translated`;
+    this.baseUrl = `${inject(RUNTIME_CONFIG).apiUrl}/api/${environment.version}/realizations/translated`;
     this.homeUrl = `${this.baseUrl}/home-page`;
     this.summaryUrl = `${this.baseUrl}/summary`;
 
