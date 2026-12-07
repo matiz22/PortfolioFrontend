@@ -1,13 +1,13 @@
-import { NO_ERRORS_SCHEMA } from '@angular/core';
-import { ComponentFixture, DeferBlockBehavior, TestBed } from '@angular/core/testing';
-import { ActivatedRoute } from '@angular/router';
-import { BehaviorSubject } from 'rxjs';
-import { ApiState } from '../../../core/models/api.state';
-import { Project } from '../../../core/models/project';
-import { SeoService } from '../../../core/services/seo.service';
-import { ImageUrlPipe } from '../../../shared/pipes/image-url-pipe';
-import { CaseHeroCover } from '../../../shared/portfolio/case-hero-cover';
-import { ProjectDetailsPage } from './project-details-page';
+import {NO_ERRORS_SCHEMA} from '@angular/core';
+import {ComponentFixture, DeferBlockBehavior, TestBed} from '@angular/core/testing';
+import {ActivatedRoute} from '@angular/router';
+import {BehaviorSubject} from 'rxjs';
+import {ApiState} from '../../../core/models/api.state';
+import {Project} from '../../../core/models/project';
+import {SeoService} from '../../../core/services/seo.service';
+import {ImageUrlPipe} from '../../../shared/pipes/image-url-pipe';
+import {CaseHeroCover} from '../../../shared/portfolio/case-hero-cover';
+import {ProjectDetailsPage} from './project-details-page';
 
 describe('ProjectDetailsPage', () => {
   let fixture: ComponentFixture<ProjectDetailsPage>;
@@ -56,7 +56,9 @@ describe('ProjectDetailsPage', () => {
 
   it('puts the project links in the hero and the glass tech stack before the story and gallery', () => {
     expect(root.querySelector('app-grain-gradient')?.getAttribute('chapter')).toBe('projects');
-    expect(root.querySelector('.case-back')?.textContent?.trim()).toBe('All Projects');
+    expect(root.querySelector('app-header')?.getAttribute('detailCategory')).toBe('projects');
+    expect(root.querySelector('app-detail-more')?.getAttribute('category')).toBe('projects');
+    expect(root.querySelector('.case-back')).toBeNull();
     const links = root.querySelectorAll('[data-case-actions] a');
     expect(Array.from(links, (link) => link.getAttribute('href'))).toEqual([project.liveUrl!, project.repoUrl!]);
     expect(root.querySelector('.case-hero .case-chip')).toBeNull();

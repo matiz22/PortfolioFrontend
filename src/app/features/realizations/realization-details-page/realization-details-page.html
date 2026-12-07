@@ -1,5 +1,5 @@
 <app-grain-gradient chapter="work"></app-grain-gradient>
-<app-header></app-header>
+<app-header detailCategory="work"></app-header>
 
 <main>
     @let realizationState = realization();
@@ -12,13 +12,6 @@
 
             <section class="case-hero">
                 <div class="case-container">
-                    <a class="case-back" routerLink="/realizations">
-                        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                            <path d="M10 19l-7-7m0 0l7-7m-7 7h18" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" />
-                        </svg>
-                        <span i18n="@@realizationsPage.heading">All Realizations</span>
-                    </a>
-
                     <div class="case-hero-layout lg:has-[.case-preview]:grid-cols-[minmax(0,1fr)_min(47%,32rem)]!">
                         <div class="case-intro">
                             <div class="grid w-full min-w-0 justify-items-start gap-5" data-case-copy>
@@ -123,6 +116,7 @@
                     }
                 </div>
             }
+            <app-detail-more category="work"></app-detail-more>
         }
         @case ('error') {
             <div class="case-container pt-32 pb-16 text-center">

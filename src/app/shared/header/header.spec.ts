@@ -59,4 +59,26 @@ describe('Header', () => {
     link.click();
     expect(menu.open).toBeFalse();
   });
+
+  it('uses a compact detail header with an explicit archive fallback and active category', () => {
+    fixture.componentRef.setInput('detailCategory', 'projects');
+    fixture.detectChanges();
+    const root: HTMLElement = fixture.nativeElement;
+    expect(root.querySelector('nav.detail-header')).toBeTruthy();
+    const back = root.querySelector<HTMLAnchorElement>('.detail-return')!;
+    expect(back.getAttribute('href')).toBe('/projects');
+    expect(back.textContent?.trim()).toBe('All projects');
+    expect(root.querySelector('.header-brand')?.getAttribute('href')).toBe('/');
+    expect(root.querySelector('details a[aria-current="true"]')?.getAttribute('href')).toBe('/projects');
+    expect(menuHrefs('details > ul').length).toBe(5);
+    expect(root.querySelector('app-languages-switcher[mode="inline"]')).toBeTruthy();
+  });
+
+  it('closes the menu with Escape and returns keyboard focus to its toggle', () => {
+    const menu: HTMLDetailsElement = fixture.nativeElement.querySelector('details');
+    menu.open = true;
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    expect(menu.open).toBeFalse();
+    expect(document.activeElement).toBe(menu.querySelector('summary'));
+  });
 });

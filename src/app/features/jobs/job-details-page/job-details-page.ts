@@ -1,29 +1,31 @@
-import { afterRenderEffect, Component, computed, ElementRef, inject, NgZone } from '@angular/core';
-import { ActivatedRoute, RouterLink } from '@angular/router';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { ApiState } from '../../../core/models/api.state';
-import { Job } from '../../../core/models/job';
-import { map } from 'rxjs/operators';
-import { ImageUrlPipe } from '../../../shared/pipes/image-url-pipe';
-import { Header } from '../../../shared/header/header';
-import { Footer } from '../../../shared/footer/footer';
-import { DescriptionMd } from '../../../shared/description/description-md/description-md';
-import { ContactSection } from '../../../shared/contact/contact-section/contact-section';
-import { LoadingDetailsPage } from '../../../shared/loading/loading-details-page/loading-details-page';
-import { SeoService } from '../../../core/services/seo.service';
-import { buildSeoFromModel } from '../../../core/resolvers/seo.resolver';
-import { GrainGradient } from '../../../shared/grain-gradient/grain-gradient';
-import { CaseHeroCover } from '../../../shared/portfolio/case-hero-cover';
-import { animatePortfolioHero } from '../../../shared/portfolio/portfolio-hero-motion';
-import { uniquePortfolioItems } from '../../../shared/portfolio/portfolio-metadata';
-import { PortfolioPeriod } from '../../../shared/portfolio/portfolio-period';
+import {afterRenderEffect, Component, computed, ElementRef, inject, NgZone} from '@angular/core';
+import {ActivatedRoute} from '@angular/router';
+import {toSignal} from '@angular/core/rxjs-interop';
+import {ApiState} from '../../../core/models/api.state';
+import {Job} from '../../../core/models/job';
+import {map} from 'rxjs/operators';
+import {ImageUrlPipe} from '../../../shared/pipes/image-url-pipe';
+import {Header} from '../../../shared/header/header';
+import {Footer} from '../../../shared/footer/footer';
+import {DescriptionMd} from '../../../shared/description/description-md/description-md';
+import {ContactSection} from '../../../shared/contact/contact-section/contact-section';
+import {LoadingDetailsPage} from '../../../shared/loading/loading-details-page/loading-details-page';
+import {SeoService} from '../../../core/services/seo.service';
+import {buildSeoFromModel} from '../../../core/resolvers/seo.resolver';
+import {GrainGradient} from '../../../shared/grain-gradient/grain-gradient';
+import {CaseHeroCover} from '../../../shared/portfolio/case-hero-cover';
+import {animatePortfolioHero} from '../../../shared/portfolio/portfolio-hero-motion';
+import {uniquePortfolioItems} from '../../../shared/portfolio/portfolio-metadata';
+import {PortfolioPeriod} from '../../../shared/portfolio/portfolio-period';
+import {DetailMore} from '../../../shared/portfolio/detail-more/detail-more';
 
 @Component({
   selector: 'app-job-details-page',
   imports: [
-    ImageUrlPipe, RouterLink, Header, Footer, DescriptionMd,
+    ImageUrlPipe, Header, Footer, DescriptionMd,
     PortfolioPeriod, ContactSection, LoadingDetailsPage, GrainGradient,
     CaseHeroCover,
+    DetailMore,
   ],
   templateUrl: './job-details-page.html',
   styleUrl: './job-details-page.scss',

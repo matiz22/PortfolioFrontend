@@ -1,0 +1,48 @@
+@use '../theme';
+
+:host {
+  display: block;
+}
+
+.detail-more {
+  @include theme.container;
+  display: flex;
+  justify-content: flex-end;
+  padding-block: 1.5rem clamp(2rem, 5vw, 4rem);
+  border-top: 1px solid var(--portfolio-border-muted);
+}
+
+a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  min-height: 2.75rem;
+  padding: 0.65rem 1.15rem;
+  border: 1px solid var(--portfolio-border);
+  border-radius: 999px;
+  background: rgb(8 13 24 / 70%);
+  color: var(--portfolio-ink);
+  font-size: 0.875rem;
+  transition: background-color 180ms ease, border-color 180ms ease;
+
+  &:hover {
+    border-color: var(--portfolio-ink);
+    background: var(--portfolio-tint);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--portfolio-ink);
+    outline-offset: 4px;
+  }
+
+  svg {
+    flex: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  a {
+    transition: none;
+  }
+}

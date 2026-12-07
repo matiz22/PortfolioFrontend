@@ -1,28 +1,28 @@
-import { afterRenderEffect, Component, computed, ElementRef, inject, NgZone } from '@angular/core';
-import { ActivatedRoute, RouterLink } from '@angular/router';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { ApiState } from '../../../core/models/api.state';
-import { Certification } from '../../../core/models/certification';
-import { map } from 'rxjs/operators';
-import { ImageUrlPipe } from '../../../shared/pipes/image-url-pipe';
-import { Header } from '../../../shared/header/header';
-import { Footer } from '../../../shared/footer/footer';
-import { DescriptionMd } from '../../../shared/description/description-md/description-md';
-import { DatePipe } from '@angular/common';
-import { ContactSection } from '../../../shared/contact/contact-section/contact-section';
-import { LoadingDetailsPage } from '../../../shared/loading/loading-details-page/loading-details-page';
-import { SeoService } from '../../../core/services/seo.service';
-import { buildSeoFromModel } from '../../../core/resolvers/seo.resolver';
-import { GrainGradient } from '../../../shared/grain-gradient/grain-gradient';
-import { CaseHeroCover } from '../../../shared/portfolio/case-hero-cover';
-import { animatePortfolioHero } from '../../../shared/portfolio/portfolio-hero-motion';
-import { uniquePortfolioItems } from '../../../shared/portfolio/portfolio-metadata';
+import {afterRenderEffect, Component, computed, ElementRef, inject, NgZone} from '@angular/core';
+import {ActivatedRoute} from '@angular/router';
+import {toSignal} from '@angular/core/rxjs-interop';
+import {ApiState} from '../../../core/models/api.state';
+import {Certification} from '../../../core/models/certification';
+import {map} from 'rxjs/operators';
+import {ImageUrlPipe} from '../../../shared/pipes/image-url-pipe';
+import {Header} from '../../../shared/header/header';
+import {Footer} from '../../../shared/footer/footer';
+import {DescriptionMd} from '../../../shared/description/description-md/description-md';
+import {DatePipe} from '@angular/common';
+import {ContactSection} from '../../../shared/contact/contact-section/contact-section';
+import {LoadingDetailsPage} from '../../../shared/loading/loading-details-page/loading-details-page';
+import {SeoService} from '../../../core/services/seo.service';
+import {buildSeoFromModel} from '../../../core/resolvers/seo.resolver';
+import {GrainGradient} from '../../../shared/grain-gradient/grain-gradient';
+import {CaseHeroCover} from '../../../shared/portfolio/case-hero-cover';
+import {animatePortfolioHero} from '../../../shared/portfolio/portfolio-hero-motion';
+import {uniquePortfolioItems} from '../../../shared/portfolio/portfolio-metadata';
+import {DetailMore} from '../../../shared/portfolio/detail-more/detail-more';
 
 @Component({
   selector: 'app-certification-detail-page',
   imports: [
     ImageUrlPipe,
-    RouterLink,
     Header,
     Footer,
     DescriptionMd,
@@ -31,6 +31,7 @@ import { uniquePortfolioItems } from '../../../shared/portfolio/portfolio-metada
     LoadingDetailsPage,
     GrainGradient,
     CaseHeroCover,
+    DetailMore,
   ],
   templateUrl: './certification-detail-page.html',
   styleUrl: './certification-detail-page.scss',

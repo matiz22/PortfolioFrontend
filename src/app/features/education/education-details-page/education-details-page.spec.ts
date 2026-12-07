@@ -1,14 +1,14 @@
-import { NO_ERRORS_SCHEMA } from '@angular/core';
-import { ComponentFixture, DeferBlockBehavior, TestBed } from '@angular/core/testing';
-import { ActivatedRoute } from '@angular/router';
-import { BehaviorSubject } from 'rxjs';
-import { ApiState } from '../../../core/models/api.state';
-import type { Education } from '../../../core/models/education';
-import { SeoService } from '../../../core/services/seo.service';
-import { ImageUrlPipe } from '../../../shared/pipes/image-url-pipe';
-import { CaseHeroCover } from '../../../shared/portfolio/case-hero-cover';
-import { PortfolioPeriod } from '../../../shared/portfolio/portfolio-period';
-import { EducationDetailsPage } from './education-details-page';
+import {NO_ERRORS_SCHEMA} from '@angular/core';
+import {ComponentFixture, DeferBlockBehavior, TestBed} from '@angular/core/testing';
+import {ActivatedRoute} from '@angular/router';
+import {BehaviorSubject} from 'rxjs';
+import {ApiState} from '../../../core/models/api.state';
+import type {Education} from '../../../core/models/education';
+import {SeoService} from '../../../core/services/seo.service';
+import {ImageUrlPipe} from '../../../shared/pipes/image-url-pipe';
+import {CaseHeroCover} from '../../../shared/portfolio/case-hero-cover';
+import {PortfolioPeriod} from '../../../shared/portfolio/portfolio-period';
+import {EducationDetailsPage} from './education-details-page';
 
 describe('EducationDetailsPage', () => {
   let fixture: ComponentFixture<EducationDetailsPage>;
@@ -62,7 +62,9 @@ describe('EducationDetailsPage', () => {
 
   it('keeps academic details in the hero and groups skills and tech in a glass panel', () => {
     expect(root.querySelector('app-grain-gradient')?.getAttribute('chapter')).toBe('education');
-    expect(root.querySelector('.case-back')?.textContent?.trim()).toBe('Back to Education');
+    expect(root.querySelector('app-header')?.getAttribute('detailCategory')).toBe('education');
+    expect(root.querySelector('app-detail-more')?.getAttribute('category')).toBe('education');
+    expect(root.querySelector('.case-back')).toBeNull();
     expect(root.querySelector('h1')?.textContent).toBe(education.degree);
     expect(Array.from(root.querySelectorAll('time'), (time) => time.textContent)).toEqual(['2020', '2024']);
     expect(root.querySelector('[data-case-actions]')?.textContent).toContain('Grade: 4.5');

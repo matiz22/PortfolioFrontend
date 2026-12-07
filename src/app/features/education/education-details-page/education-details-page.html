@@ -1,5 +1,5 @@
 <app-grain-gradient chapter="education"></app-grain-gradient>
-<app-header></app-header>
+<app-header detailCategory="education"></app-header>
 
 <main>
     @let educationState = education();
@@ -15,13 +15,6 @@
                     <app-case-hero-cover [src]="data.thumbnail | imageUrl" chapter="education"></app-case-hero-cover>
                 }
                 <div class="case-container">
-                    <a class="case-back" routerLink="/education">
-                        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                            <path d="M10 19l-7-7m0 0l7-7m-7 7h18" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" />
-                        </svg>
-                        <span i18n="@@educationDetails.btn.back">Back to Education</span>
-                    </a>
-
                     <div class="case-hero-layout">
                         <div class="case-intro">
                             <div class="grid min-w-0 justify-items-start gap-5" data-case-copy>
@@ -83,6 +76,7 @@
                     </div>
                 </div>
             }
+            <app-detail-more category="education"></app-detail-more>
         }
         @case ('error') {
             <div class="case-container pt-32 pb-16 text-center">

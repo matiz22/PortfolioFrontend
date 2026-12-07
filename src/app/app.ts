@@ -1,7 +1,8 @@
-import { Component, inject, signal, ChangeDetectionStrategy } from '@angular/core';
-import { RouterOutlet } from "@angular/router";
-import { notifyRouteAttachment } from './core/models/route-attachment';
-import { RoutePresentation } from './core/services/route-presentation';
+import {ChangeDetectionStrategy, Component, inject, signal} from '@angular/core';
+import {RouterOutlet} from "@angular/router";
+import {notifyRouteAttachment} from './core/models/route-attachment';
+import {RoutePresentation} from './core/services/route-presentation';
+import {DetailNavigation} from './core/services/detail-navigation';
 
 @Component({
   selector: 'app-root',
@@ -15,6 +16,7 @@ export class App {
 
   constructor() {
     inject(RoutePresentation);
+    inject(DetailNavigation);
   }
 
   protected onRouteAttach(component: unknown): void {

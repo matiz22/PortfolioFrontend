@@ -1,14 +1,14 @@
-import { NO_ERRORS_SCHEMA } from '@angular/core';
-import { ComponentFixture, DeferBlockBehavior, TestBed } from '@angular/core/testing';
-import { ActivatedRoute } from '@angular/router';
-import { BehaviorSubject } from 'rxjs';
-import { ApiState } from '../../../core/models/api.state';
-import type { Job } from '../../../core/models/job';
-import { SeoService } from '../../../core/services/seo.service';
-import { ImageUrlPipe } from '../../../shared/pipes/image-url-pipe';
-import { CaseHeroCover } from '../../../shared/portfolio/case-hero-cover';
-import { PortfolioPeriod } from '../../../shared/portfolio/portfolio-period';
-import { JobDetailsPage } from './job-details-page';
+import {NO_ERRORS_SCHEMA} from '@angular/core';
+import {ComponentFixture, DeferBlockBehavior, TestBed} from '@angular/core/testing';
+import {ActivatedRoute} from '@angular/router';
+import {BehaviorSubject} from 'rxjs';
+import {ApiState} from '../../../core/models/api.state';
+import type {Job} from '../../../core/models/job';
+import {SeoService} from '../../../core/services/seo.service';
+import {ImageUrlPipe} from '../../../shared/pipes/image-url-pipe';
+import {CaseHeroCover} from '../../../shared/portfolio/case-hero-cover';
+import {PortfolioPeriod} from '../../../shared/portfolio/portfolio-period';
+import {JobDetailsPage} from './job-details-page';
 
 describe('JobDetailsPage', () => {
   let fixture: ComponentFixture<JobDetailsPage>;
@@ -47,7 +47,9 @@ describe('JobDetailsPage', () => {
 
   it('shows the role and period in the hero, with unique tags in a glass panel', () => {
     expect(root.querySelector('app-grain-gradient')?.getAttribute('chapter')).toBe('experience');
-    expect(root.querySelector('.case-back')?.textContent?.trim()).toBe('Back to Experience');
+    expect(root.querySelector('app-header')?.getAttribute('detailCategory')).toBe('experience');
+    expect(root.querySelector('app-detail-more')?.getAttribute('category')).toBe('experience');
+    expect(root.querySelector('.case-back')).toBeNull();
     expect(root.querySelector('h1')?.textContent).toBe(job.title);
     expect(root.querySelector('.case-summary')?.textContent).toBe(job.location);
     expect(Array.from(root.querySelectorAll('time'), (time) => time.textContent)).toEqual(['January 2021', 'June 2024']);

@@ -1,14 +1,14 @@
-import { DatePipe } from '@angular/common';
-import { NO_ERRORS_SCHEMA } from '@angular/core';
-import { ComponentFixture, DeferBlockBehavior, TestBed } from '@angular/core/testing';
-import { ActivatedRoute } from '@angular/router';
-import { BehaviorSubject } from 'rxjs';
-import { ApiState } from '../../../core/models/api.state';
-import type { Certification } from '../../../core/models/certification';
-import { SeoService } from '../../../core/services/seo.service';
-import { ImageUrlPipe } from '../../../shared/pipes/image-url-pipe';
-import { CaseHeroCover } from '../../../shared/portfolio/case-hero-cover';
-import { CertificationDetailPage } from './certification-detail-page';
+import {DatePipe} from '@angular/common';
+import {NO_ERRORS_SCHEMA} from '@angular/core';
+import {ComponentFixture, DeferBlockBehavior, TestBed} from '@angular/core/testing';
+import {ActivatedRoute} from '@angular/router';
+import {BehaviorSubject} from 'rxjs';
+import {ApiState} from '../../../core/models/api.state';
+import type {Certification} from '../../../core/models/certification';
+import {SeoService} from '../../../core/services/seo.service';
+import {ImageUrlPipe} from '../../../shared/pipes/image-url-pipe';
+import {CaseHeroCover} from '../../../shared/portfolio/case-hero-cover';
+import {CertificationDetailPage} from './certification-detail-page';
 
 describe('CertificationDetailPage', () => {
   let fixture: ComponentFixture<CertificationDetailPage>;
@@ -60,7 +60,9 @@ describe('CertificationDetailPage', () => {
 
   it('displays credential information and the issuer verification link in the hero', () => {
     expect(root.querySelector('app-grain-gradient')?.getAttribute('chapter')).toBe('certifications');
-    expect(root.querySelector('.case-back')?.textContent?.trim()).toBe('Back to Certificates');
+    expect(root.querySelector('app-header')?.getAttribute('detailCategory')).toBe('certifications');
+    expect(root.querySelector('app-detail-more')?.getAttribute('category')).toBe('certifications');
+    expect(root.querySelector('.case-back')).toBeNull();
     expect(root.querySelector('h1')?.textContent).toBe(certification.name);
     expect(root.querySelector('.certification-id')?.textContent).toContain(certification.credentialId);
     expect(Array.from(root.querySelectorAll('time'), (time) => time.getAttribute('datetime')))

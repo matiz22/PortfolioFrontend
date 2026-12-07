@@ -1,12 +1,12 @@
-import { NO_ERRORS_SCHEMA } from '@angular/core';
-import { ComponentFixture, DeferBlockBehavior, TestBed } from '@angular/core/testing';
-import { ActivatedRoute } from '@angular/router';
-import { BehaviorSubject } from 'rxjs';
-import { ApiState } from '../../../core/models/api.state';
-import { Realization } from '../../../core/models/realization';
-import { SeoService } from '../../../core/services/seo.service';
-import { ImageUrlPipe } from '../../../shared/pipes/image-url-pipe';
-import { RealizationDetailsPage } from './realization-details-page';
+import {NO_ERRORS_SCHEMA} from '@angular/core';
+import {ComponentFixture, DeferBlockBehavior, TestBed} from '@angular/core/testing';
+import {ActivatedRoute} from '@angular/router';
+import {BehaviorSubject} from 'rxjs';
+import {ApiState} from '../../../core/models/api.state';
+import {Realization} from '../../../core/models/realization';
+import {SeoService} from '../../../core/services/seo.service';
+import {ImageUrlPipe} from '../../../shared/pipes/image-url-pipe';
+import {RealizationDetailsPage} from './realization-details-page';
 
 describe('RealizationDetailsPage', () => {
   let fixture: ComponentFixture<RealizationDetailsPage>;
@@ -62,7 +62,9 @@ describe('RealizationDetailsPage', () => {
   });
 
   it('orders the stacked layout as hero, skills and tech, story, then gallery', () => {
-    expect(root.querySelector('.case-hero a')?.textContent?.trim()).toBe('All Realizations');
+    expect(root.querySelector('app-header')?.getAttribute('detailCategory')).toBe('work');
+    expect(root.querySelector('app-detail-more')?.getAttribute('category')).toBe('work');
+    expect(root.querySelector('.case-back')).toBeNull();
     expect(root.querySelector('h1')?.textContent).toBe(realization.title);
     const facts = root.querySelector('.case-facts')!;
     const story = root.querySelector('.case-story')!;
