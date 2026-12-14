@@ -14,6 +14,9 @@
 .home-page {
   position: relative;
   isolation: isolate;
+  // Lazy chapters and animated pins change the document geometry. WebKit's
+  // scroll anchoring can compensate by jumping all the way to the footer.
+  overflow-anchor: none;
   display: flex;
   flex-direction: column;
   min-height: var(--home-stage-height);

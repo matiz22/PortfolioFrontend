@@ -125,6 +125,27 @@ describe('HomePage', () => {
     expect(root.querySelector('main app-grain-gradient')).toBeNull();
   });
 
+  it('excludes the lazy homepage from scroll anchoring before and after chapters render', async () => {
+    const root: HTMLElement = fixture.nativeElement;
+    const page = root.querySelector<HTMLElement>('.home-page')!;
+    const otherPage = document.createElement('main');
+    document.body.append(otherPage);
+    try {
+      const expectAnchoring = () => {
+        expect(getComputedStyle(page).getPropertyValue('overflow-anchor')).toBe('none');
+        expect(getComputedStyle(otherPage).getPropertyValue('overflow-anchor')).toBe('auto');
+      };
+      expectAnchoring();
+      for (const block of await fixture.getDeferBlocks()) {
+        await block.render(DeferBlockState.Complete);
+        await fixture.whenStable();
+        expectAnchoring();
+      }
+    } finally {
+      otherPage.remove();
+    }
+  });
+
   it('frosts every chapter navigation and the closing footer without frosting headings', async () => {
     const blocks = await fixture.getDeferBlocks();
     for (const block of blocks) {
